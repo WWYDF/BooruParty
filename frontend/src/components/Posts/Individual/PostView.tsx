@@ -35,13 +35,16 @@ export default function PostView({ postId, poolId }: { postId: number; poolId?: 
   const [commentCursor, setCommentCursor] = useState<number | null>(null);
   const [loadingComments, setLoadingComments] = useState(false);
 
-  // Next page of (older) comments
+  // Next page of (newer) comments. Sorted by id so a comment posted before every page was
+  // loaded doesn't end up above the older ones that arrive later
   const loadMoreComments = async () => {
     if (commentCursor === null || loadingComments) return;
     setLoadingComments(true);
     try {
       const page = await fetchComments(postId, commentCursor);
-      setComments((prev) => [...prev, ...page.comments.filter((c) => !prev.some((p) => p.id === c.id))]);
+      setComments((prev) =>
+        [...prev, ...page.comments.filter((c) => !prev.some((p) => p.id === c.id))].sort((a, b) => a.id - b.id),
+      );
       setEmbeddedPosts((prev) => ({ ...prev, ...page.embeddedPosts }));
       setCommentCursor(page.nextCursor);
     } catch {
@@ -57,7 +60,7 @@ export default function PostView({ postId, poolId }: { postId: number; poolId?: 
     setComments((prev) =>
       prev.some((c) => c.id === comment.id)
         ? prev.map((c) => (c.id === comment.id ? comment : c))
-        : [comment, ...prev], // newest first
+        : [...prev, comment], // oldest first, so a new one goes at the bottom
     );
   };
 
@@ -158,7 +161,7 @@ export default function PostView({ postId, poolId }: { postId: number; poolId?: 
           {commentCursor !== null && (
             <div className="flex justify-center">
               <Button size="sm" loading={loadingComments} onClick={loadMoreComments}>
-                Load older comments
+                Load more comments
               </Button>
             </div>
           )}

@@ -11,7 +11,7 @@ import { formatUserSummary } from "@/core/utilities/reformatters";
 
 const postComments: FastifyPluginAsync = async (fastify) => {
 
-  // a post's comments, newest first, cursor paginated by comment id
+  // a post's comments, oldest first, cursor paginated by comment id
   fastify.get('/:id/comments', {
     onRequest: [fastify.identify],
     schema: {
@@ -41,7 +41,7 @@ const postComments: FastifyPluginAsync = async (fastify) => {
 
     const rows = await prisma.postComment.findMany({
       where: { postId: id, ...(cursor ? { id: { lt: cursor } } : {}) },
-      orderBy: { id: 'desc' },
+      orderBy: { id: 'asc' },
       take: limit + 1, // one extra tells us there is another page
       select: commentSelect
     });
