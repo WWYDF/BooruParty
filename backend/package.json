@@ -50,7 +50,7 @@
   "scripts": {
     "dev": "bun src/server.ts",
     "build": "tsc && tsc-alias",
-    "start": "node dist/server.js",
+    "start": "bun src/server.ts",
     "regen": "bun prisma db push && bun prisma generate",
     "importdata": "bun src/import.ts"
   },
