@@ -90,7 +90,17 @@ export default function Navbar() {
 
         {/* Desktop Links */}
         <div className="hidden md:flex gap-4 items-center text-sm text-subtle">
-          <NavItem href="/posts">Posts</NavItem>
+          <NavItem
+            href={"/posts"}
+            onClick={(e) => {
+              if (pathname === "/posts") {
+                e.preventDefault();
+                window.location.href = "/posts";
+              }
+            }}
+          >
+            Posts
+          </NavItem>
           {hasPerm('posts.view') && (
             <NavItem href="/pools">Pools</NavItem>
           )}
@@ -170,7 +180,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-end md:hidden"
+            className="fixed inset-0 z-50 bg-black/75 flex justify-end md:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <motion.div
@@ -192,7 +202,7 @@ export default function Navbar() {
                   Home
                 </NavItem>
                 <NavItem
-                  href={pathname === "/posts" ? "#" : "/posts"}
+                  href={"/posts"}
                   icon={<ImagesIcon size={18} />}
                   onClick={(e) => {
                     setSidebarOpen(false)

@@ -15,7 +15,7 @@ type NavItemProps = {
 
 export function NavItem({ href, icon, children, onClick, className }: NavItemProps) {
   const pathname = usePathname();
-  const isActive = pathname.includes(href);
+  const isActive = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <Link
@@ -24,7 +24,7 @@ export function NavItem({ href, icon, children, onClick, className }: NavItemPro
       className={clsx(
         "flex items-center gap-2 transition hover:text-white",
         isActive ? "text-accent" : "text-subtle",
-        className // ✅ Apply custom className last so it can override
+        className // Apply custom className last so it can override
       )}
     >
       {icon}
