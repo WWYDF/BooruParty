@@ -31,7 +31,16 @@ export type PoolDetail = PoolBase & {
   viewer: { favorited: boolean } | null; // null for guests
 };
 
-export type PoolSort = 'updated' | 'newest' | 'oldest' | 'favorites' | 'size' | 'name';
+// GET /api/pools/:id/embed: just enough for OG tags (link previews on Discord etc.)
+// Counts only posts a guest (or the embed bypass) can see
+export type PoolEmbed = Omit<PoolBase, 'updatedAt' | 'createdAt'> & {
+  pageCount: number;
+  safety: Safety | null;
+  cover: { small: string, med: string, large: string }; // first visible post
+  artist: string | null; // primary CREATOR tag, display name when set
+};
+
+export type PoolSort ='updated' | 'newest' | 'oldest' | 'favorites' | 'size' | 'name';
 
 // GET /api/pools
 export type PoolList = {

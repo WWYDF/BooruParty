@@ -1,12 +1,18 @@
 import { Metadata } from "next";
 import ClientPoolPage from "@/components/Pools/Individual/ClientPoolPage";
-import { PoolDetail } from "@/core/types/pools";
+import { PoolEmbed } from "@/core/types/pools";
 import { API_Endpoint } from "@/core/api";
 
-// No cookies on purpose: this is what a guest (or Discord's embed bot) is allowed to see
-async function fetchPublic<T>(path: string, revalidate: number): Promise<T | null> {
+// Server-side only so the token never reaches the browser
+// The backend uses it to let embeds through when bypassForEmbeds is enabled, even with guest access disabled
+async function fetchEmbed(id: string): Promise<PoolEmbed | null> {
+  const token = process.env.INTERNAL_API_TOKEN;
   try {
-    const res = await fetch(`${API_Endpoint}${path}`, { next: { revalidate } });
+    const res = await fetch(`${API_Endpoint}/api/pools/${encodeURIComponent(id)}/embed`, {
+      method: 'GET',
+      headers: token ? { "x-internal-token": token } : undefined,
+      next: { revalidate: 60 },
+    });
     return res.ok ? await res.json() : null;
   } catch {
     return null;
@@ -15,9 +21,9 @@ async function fetchPublic<T>(path: string, revalidate: number): Promise<T | nul
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const pool = await fetchPublic<PoolDetail>(`/api/pools/${id}`, 60);
+  const pool = await fetchEmbed(id);
 
-  // Missing, nothing a guest may see, or guest access is off: all look the same
+  // Missing, nothing a guest may see, or not allowed (guests off and no bypass): all look the same
   if (!pool) {
     return {
       title: `Pool #${id}`,
@@ -26,24 +32,21 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     };
   }
 
-  const artist = pool.artists[0]?.name;
   const years = pool.yearStart
     ? `Years: ${pool.yearStart} - ${pool.yearEnd ?? 'Present'} (${pool.yearEnd ? 'Ended' : 'Ongoing'})`
     : '';
 
   const description = [
-    artist ? `Artist: ${artist}` : '',
-    `Pages: ${pool.posts.length}`,
+    pool.artist ? `Artist: ${pool.artist}` : '',
+    `Pages: ${pool.pageCount}`,
     `Favorites: ${pool.favoriteCount}`,
     years,
   ].filter(Boolean).join('\n');
 
-  const cover = pool.posts[0]?.thumbnails.large;
-
   return {
-    title: artist ? `${pool.name} by ${artist}` : pool.name,
+    title: pool.artist ? `${pool.name} by ${pool.artist}` : pool.name,
     description,
-    openGraph: { images: cover ? [{ url: cover }] : [] },
+    openGraph: { images: [{ url: pool.cover.large }] },
   };
 }
 

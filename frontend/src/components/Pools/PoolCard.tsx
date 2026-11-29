@@ -91,5 +91,5 @@ export function PoolCard({
     </div>
   );
 
-  return linkTo ? <Link href={linkTo}>{content}</Link> : content;
+  return linkTo ? <Link href={linkTo} prefetch={false}>{content}</Link> : content;
 }
