@@ -347,7 +347,7 @@ export default function PostMetadata({
               <h3 className="text-zinc-200 font-medium text-sm mb-2">Related Posts</h3>
               <div className="flex flex-wrap gap-2">
                 {post.related.map((related) => (
-                  <Link key={related.id} href={`/post/${related.id}`} title={`Post #${related.id}`}>
+                  <Link key={related.id} href={`/post/${related.id}`} title={`Post #${related.id}`} prefetch={false}>
                     <img
                       src={related.thumbnails.small}
                       alt={`Related post ${related.id}`}

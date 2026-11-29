@@ -28,6 +28,7 @@ export default function PostCard({ post, viewMode, selectionMode, isSelected, to
         }
       }}
       className="block group relative"
+      prefetch={false}
     >
       {/* Mass Editing */}
       {selectionMode && (
