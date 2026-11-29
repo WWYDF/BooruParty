@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import ClientPoolPage from "@/components/Pools/Individual/ClientPoolPage";
 import { PoolEmbed } from "@/core/types/pools";
 import { API_Endpoint } from "@/core/api";
+import { SAFETY_STYLES } from "@/core/types/uploads";
 
 // Server-side only so the token never reaches the browser
 // The backend uses it to let embeds through when bypassForEmbeds is enabled, even with guest access disabled
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: pool.artist ? `${pool.name} by ${pool.artist}` : pool.name,
     description,
     openGraph: { images: [{ url: pool.cover.large }] },
+    other: pool.safety ? { 'theme-color': SAFETY_STYLES[pool.safety].hex } : undefined, // Embed accent color (Discord's colored strip)
   };
 }
 

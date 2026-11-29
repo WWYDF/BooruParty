@@ -2,10 +2,11 @@ import type { Safety } from '@/core/types/posts';
 
 export const SAFETY_LEVELS: Safety[] = ['SAFE', 'QUESTIONABLE', 'EXPLICIT'];
 
-export const SAFETY_STYLES: Record<Safety, { label: string; short: string; active: string; badge: string }> = {
-  SAFE: { label: 'Safe', short: 'S', active: 'bg-green-600 text-white', badge: 'bg-green-600/90 text-white' },
-  QUESTIONABLE: { label: 'Questionable', short: 'Q', active: 'bg-yellow-400 text-black', badge: 'bg-yellow-400/90 text-black' },
-  EXPLICIT: { label: 'Explicit', short: 'E', active: 'bg-red-600 text-white', badge: 'bg-red-600/90 text-white' },
+// hex = same colors as the Tailwind classes, for places that can't use classes (theme-color in link embeds)
+export const SAFETY_STYLES: Record<Safety, { label: string; short: string; active: string; badge: string; hex: string }> = {
+  SAFE: { label: 'Safe', short: 'S', active: 'bg-green-600 text-white', badge: 'bg-green-600/90 text-white', hex: '#16a34a' },
+  QUESTIONABLE: { label: 'Questionable', short: 'Q', active: 'bg-yellow-400 text-black', badge: 'bg-yellow-400/90 text-black', hex: '#facc15' },
+  EXPLICIT: { label: 'Explicit', short: 'E', active: 'bg-red-600 text-white', badge: 'bg-red-600/90 text-white', hex: '#dc2626' },
 };
 
 // A tag picked in the UI. Uploads only allow existing tags (the create API rejects unknown ones);

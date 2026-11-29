@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import PostView from "@/components/Posts/Individual/PostView";
 import { PostEmbed } from "@/core/types/posts";
 import { API_Endpoint } from "@/core/api";
+import { SAFETY_STYLES } from "@/core/types/uploads";
 
 // Server-side only so the token never reaches the browser
 // The backend uses it to let embeds through when bypassForEmbeds is enabled, even with guest access disabled
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title: `Post #${post.id}${by}`,
     description: post.notes,
     openGraph: { images: [{ url: post.thumbnails.large }] },
+    other: post.safety ? { 'theme-color': SAFETY_STYLES[post.safety].hex } : undefined, // Embed accent color (Discord's colored strip)
   };
 }
 
