@@ -219,7 +219,7 @@ export default function Navbar() {
                     Upload
                   </NavItem>
                 )}
-                {hasPerm('dashboard_view') && (
+                {hasPerm('dashboard.view') && (
                   <NavItem href="/dashboard" icon={<ChartPieIcon size={18} />} onClick={() => setSidebarOpen(false)}>
                     Dashboard
                   </NavItem>

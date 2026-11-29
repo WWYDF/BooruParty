@@ -116,7 +116,7 @@ export default function SearchBar({ input, setInput, onSubmit }: PostSearchBarPr
       {/* Post Count */}
       <button
         onClick={showPostCount}
-        className="w-10 self-stretch cursor-pointer flex items-center transition-colors justify-center rounded-md bg-zinc-800 hover:bg-zinc-700 border border-secondary-border text-zinc-300 shrink-0"
+        className="w-10 self-stretch cursor-pointer hidden md:flex items-center transition-colors justify-center rounded-md bg-zinc-800 hover:bg-zinc-700 border border-secondary-border text-zinc-300 shrink-0"
         title="Post count"
       >
         <HashStraightIcon size={18} weight="duotone" />

@@ -117,7 +117,7 @@ export default function InfoModal({
                 // Same surface as the rest of the site, so zinc-900 inputs stand out against it
                 'rounded-2xl border border-secondary-border bg-secondary text-zinc-100 shadow-2xl p-6',
                 // Scrolling modals clip (and cap their height); overflow ones let menus hang outside
-                allowOverflow ? 'overflow-visible' : 'overflow-hidden max-h-[min(90vh,48rem)]',
+                allowOverflow ? 'overflow-visible' : 'overflow-hidden max-h-[min(85vh,48rem)]',
                 className
               )}
               initial={{ opacity: 0, scale: 0.96, y: 8 }}

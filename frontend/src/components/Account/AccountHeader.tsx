@@ -6,7 +6,7 @@ export default function AccountHeader({ me }: { me: AccountDetails }) {
   const joined = new Date(me.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 
   return (
-    <header className="flex flex-wrap items-center gap-4 rounded-xl border border-secondary-border bg-zinc-900/40 p-5">
+    <header className="hidden md:flex flex-wrap items-center gap-4 rounded-xl border border-secondary-border bg-zinc-900/40 p-5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={me.avatar ?? "/i/user.png"} alt="" className="h-14 w-14 rounded-full border border-secondary-border object-cover" />
       <div className="min-w-0 flex-1">

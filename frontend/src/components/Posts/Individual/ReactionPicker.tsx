@@ -105,8 +105,8 @@ export default function ReactionPicker({ open, onClose, onPick }: Props) {
             placeholder="Search by tags (e.g. smug)"
             autoComplete="off"
             spellCheck={false}
-            autoFocus
-            className="w-full bg-transparent py-2 text-sm text-white focus:outline-none"
+            autoFocus={window.matchMedia('(pointer: fine)').matches}
+            className="w-full bg-transparent py-2 text-base md:text-sm text-white focus:outline-none"
           />
         </div>
 

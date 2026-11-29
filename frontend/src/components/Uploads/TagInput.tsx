@@ -194,14 +194,14 @@ export default function TagInput({
           disabled={disabled}
           autoComplete="off"
           spellCheck={false}
-          className="min-w-32 flex-1 bg-transparent py-0.5 text-sm text-white focus:outline-none"
+          className="min-w-32 flex-1 bg-transparent py-0.5 text-base md:text-sm text-white focus:outline-none"
         />
       </div>
 
       {showDropdown && (
         <div className="absolute left-0 top-full z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-secondary-border bg-secondary shadow-md">
           {optionCount === 0 && (
-            <p className="px-3 py-2 text-sm text-subtle">No tag starting with &quot;{text.trim()}&quot;</p>
+            <p className="px-3 py-2 text-sm text-subtle">No tag starting with "{text.trim()}"</p>
           )}
 
           {results.map((tag, i) => {

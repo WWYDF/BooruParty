@@ -40,8 +40,7 @@ type ThumbChange = { kind: 'replace'; file: File } | { kind: 'reset' } | null;
 const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 const sameSet = (a: string[], b: string[]) => sameList([...a].sort(), [...b].sort());
 
-const inputClass =
-  'w-full resize-y rounded-lg border border-secondary-border bg-zinc-900 px-2 py-1.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600';
+const inputClass = 'w-full resize-y rounded-lg border border-secondary-border bg-zinc-900 px-2 py-1.5 text-base md:text-sm text-white focus:outline-none focus:ring-1 focus:ring-zinc-600';
 
 // The error from a multipart upload, including which post a duplicate matches
 function uploadError(res: UploadResponse) {
@@ -322,7 +321,7 @@ export default function PostEditing({ post, categories, onSaved, onDeleted }: Pr
           <Button
             size="md"
             className="flex-1"
-            icon={<FileArrowUpIcon size={14} />}
+            icon={<FileArrowUpIcon size={14} className='hidden xs:flex' />}
             disabled={busy}
             onClick={() => fileInput.current?.click()}
           >
@@ -332,7 +331,7 @@ export default function PostEditing({ post, categories, onSaved, onDeleted }: Pr
             <Button
               size="md"
               className="flex-1"
-              icon={<ImageSquareIcon size={14} />}
+              icon={<ImageSquareIcon size={14} className='hidden xs:flex' />}
               disabled={busy}
               onClick={() => thumbInput.current?.click()}
             >

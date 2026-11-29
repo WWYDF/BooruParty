@@ -1,5 +1,4 @@
-export const inputClass =
-  "w-full rounded-lg border border-secondary-border bg-zinc-900 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:outline-hidden focus:ring-1 focus:ring-zinc-600 disabled:cursor-not-allowed disabled:opacity-50";
+export const inputClass = "w-full rounded-lg border border-secondary-border bg-zinc-900 px-3 py-2 text-base md:text-sm text-zinc-200 placeholder:text-zinc-600 focus:outline-hidden focus:ring-1 focus:ring-zinc-600 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function AccountCard({ title, description, badge, danger, children }: {
   title: string;

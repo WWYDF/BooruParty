@@ -33,8 +33,7 @@ const normalize = (input: string) =>
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 const labelClass = "mb-1.5 block text-sm font-medium text-zinc-200";
-const inputClass =
-  "w-full rounded-lg border border-secondary-border bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-zinc-600";
+const inputClass = "w-full rounded-lg border border-secondary-border bg-zinc-900 px-3 py-2 text-base md:text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-zinc-600";
 
 // Free-text name chips (aliases are NEW names, so this isn't a tag search)
 function NameListInput({ value, onChange, placeholder }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
@@ -67,7 +66,7 @@ function NameListInput({ value, onChange, placeholder }: { value: string[]; onCh
         onBlur={() => text.trim() && add()}
         placeholder={value.length ? "" : placeholder}
         spellCheck={false}
-        className="min-w-32 flex-1 bg-transparent py-0.5 text-sm text-white focus:outline-none"
+        className="min-w-32 flex-1 bg-transparent py-0.5 text-base md:text-sm text-white focus:outline-none"
       />
     </div>
   );
@@ -193,7 +192,7 @@ export default function TagEditPage() {
 
       <div>
         <label className={labelClass}>Aliases</label>
-        <NameListInput value={aliases} onChange={setAliases} placeholder="Other names that mean this tag..." />
+        <NameListInput value={aliases} onChange={setAliases} placeholder="" />
         <p className="mt-1 text-xs text-zinc-500">Searching or tagging with an alias uses this tag instead. Enter, space or comma adds one.</p>
       </div>
 
@@ -204,9 +203,9 @@ export default function TagEditPage() {
           value={implications}
           onChange={(next) => withoutSelf(next, setImplications)}
           allowNew={canCreateTags}
-          placeholder="Tags added automatically along with this one..."
+          placeholder=""
         />
-        <p className="mt-1 text-xs text-zinc-500">The post editor adds these when this tag is picked. Loops are refused by the server.</p>
+        <p className="mt-1 text-xs text-zinc-500">The post editor also adds these when this tag is picked.</p>
       </div>
 
       <div>
@@ -215,8 +214,9 @@ export default function TagEditPage() {
           value={suggestions}
           onChange={(next) => withoutSelf(next, setSuggestions)}
           allowNew={canCreateTags}
-          placeholder="Tags often used with this one..."
+          placeholder=""
         />
+        <p className="mt-1 text-xs text-zinc-500">Tags that are often used with this tag and recommended by the post editor.</p>
       </div>
 
       {/* Flags */}

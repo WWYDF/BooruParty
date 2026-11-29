@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GlobeHemisphereWestIcon, LockSimpleIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
 import Button from '@/components/UI/Button';
@@ -34,6 +34,25 @@ export default function CollectionPopup({ postId, collections, failed, onChange,
   const [name, setName] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [shift, setShift] = useState(0); // px nudge so the popup stays inside the viewport
+
+  // Centre on the button, then clamp to the viewport. Measured from the wrapper (not our own rect) so the current shift doesn't feed back in.
+  useLayoutEffect(() => {
+    const GUTTER = 8;
+    const fit = () => {
+      const el = ref.current;
+      const wrapper = el?.parentElement;
+      if (!el || !wrapper) return;
+      const anchor = wrapper.getBoundingClientRect();
+      const width = el.offsetWidth; // layout width, unaffected by the scale animation
+      const left = anchor.left + anchor.width / 2 - width / 2;
+      const maxLeft = document.documentElement.clientWidth - GUTTER - width;
+      setShift(Math.max(GUTTER, Math.min(left, maxLeft)) - left);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
 
   // Close on Escape or a click outside the wrapper (the button toggles it instead)
   useEffect(() => {
@@ -145,14 +164,14 @@ export default function CollectionPopup({ postId, collections, failed, onChange,
 
   return (
     // Positioning lives on a plain div: framer-motion owns `transform` on the animated one
-    <div ref={ref} className="absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2">
+    <div ref={ref} style={{ marginLeft: shift }} className="absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2">
       <motion.div
         initial={{ opacity: 0, y: 6, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 6, scale: 0.96, transition: { duration: 0.12 } }}
         transition={{ type: 'spring', stiffness: 500, damping: 32 }}
         style={{ originY: 1 }} // grow up out of the button
-        className="w-72 overflow-hidden rounded-lg border border-secondary-border bg-zinc-950 p-2 text-xs text-subtle shadow-lg"
+        className="w-72 max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-secondary-border bg-zinc-950 p-2 text-xs text-subtle shadow-lg"
       >
         {total > 0 && (
           <label className="mb-1.5 flex items-center gap-1.5 rounded-md border border-secondary-border bg-zinc-900 px-2 py-1.5 focus-within:border-zinc-600">
@@ -162,8 +181,8 @@ export default function CollectionPopup({ postId, collections, failed, onChange,
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search your collections"
-              autoFocus
-              className="w-full bg-transparent text-zinc-200 placeholder:text-zinc-500 focus:outline-hidden"
+              autoFocus={window.matchMedia('(pointer: fine)').matches} // mouse users only: on touch it would pop the keyboard up over the list
+              className="w-full bg-transparent text-zinc-200 placeholder:text-zinc-500 focus:outline-hidden text-base"
             />
           </label>
         )}
@@ -193,7 +212,7 @@ export default function CollectionPopup({ postId, collections, failed, onChange,
                   className="min-w-0 flex-1"
                   label={
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate">{c.name}</span>
+                      <span className="truncate text-lg md:text-sm">{c.name}</span>
                       {!c.isPublic && <LockSimpleIcon size={12} className="shrink-0 text-zinc-500" aria-label="Private" />}
                     </span>
                   }
@@ -217,7 +236,7 @@ export default function CollectionPopup({ postId, collections, failed, onChange,
                     placeholder="Collection name"
                     maxLength={MAX_COLLECTION_NAME}
                     autoFocus
-                    className="min-w-0 flex-1 rounded-md border border-secondary-border bg-zinc-900 px-2 py-1.5 text-zinc-200 placeholder:text-zinc-500 focus:border-zinc-600 focus:outline-hidden"
+                    className="min-w-0 flex-1 text-lg rounded-md border border-secondary-border bg-zinc-900 px-2 py-1.5 text-zinc-200 placeholder:text-zinc-500 focus:border-zinc-600 focus:outline-hidden"
                   />
                   <button
                     type="button"

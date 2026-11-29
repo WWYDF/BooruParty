@@ -15,7 +15,7 @@ export default function Filters({ selectedSafeties, toggleSafety }: FiltersProps
         <button
           key={safety}
           onClick={() => toggleSafety(safety)}
-          className={`px-3 py-1 rounded cursor-pointer ${
+          className={`px-3 py-1 rounded cursor-pointer text-sm md:text-base ${
             selectedSafeties.includes(safety)
               ? "bg-accent text-black"
               : "bg-secondary text-subtle"
