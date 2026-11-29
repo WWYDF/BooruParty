@@ -142,7 +142,7 @@ export function ClientPoolGrid() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search pools (name, description, year, or a specific tag)..."
             spellCheck={false}
-            className="w-full bg-transparent py-2 text-sm text-white focus:outline-hidden"
+            className="w-full bg-transparent py-2 text-base not-first:md:text-sm text-white focus:outline-hidden"
           />
         </div>
         <Dropdown

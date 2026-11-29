@@ -12,6 +12,10 @@ interface PostCardProps {
   toggleSelect?: (postId: number, e: React.MouseEvent) => void;
 }
 
+// Compact on phones so a fully-loaded card (type + 4 stats) still fits; full size from sm up
+const PILL = 'flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs sm:gap-1 sm:px-2 sm:py-1 sm:text-xs';
+const ICON = 'size-3 sm:size-4';
+
 export default function PostCard({ post, viewMode, selectionMode, isSelected, toggleSelect }: PostCardProps) {
   return (
     <Link
@@ -65,48 +69,43 @@ export default function PostCard({ post, viewMode, selectionMode, isSelected, to
           </picture>
         )}
 
-        {/* Floating Icons */}
-        <div className="absolute bottom-2 left-2 flex items-center gap-2">
-          {post.type === 'VIDEO' && (
-            <div className="bg-secondary-border px-2 py-1 rounded-full text-xs flex items-center gap-1">
-              <VideoCameraIcon size={16} />
+        {/* Overlay bar: type badge pinned left, stats on the right wrap upward (wrap-reverse) instead of colliding */}
+        <div className="absolute inset-x-1.5 bottom-1.5 flex items-end justify-between gap-1 sm:inset-x-2 sm:bottom-2 sm:gap-2">
+          {post.type === 'VIDEO' || post.type === 'ANIMATED' ? (
+            <div className={`${PILL} bg-secondary-border`}>
+              {post.type === 'VIDEO' ? <VideoCameraIcon className={ICON} /> : <ImagesIcon className={ICON} />}
             </div>
-          )}
-          {post.type === 'ANIMATED' && (
-            <div className="bg-secondary-border px-2 py-1 rounded-full text-xs flex items-center gap-1">
-              <ImagesIcon size={16} />
-            </div>
-          )}
-        </div>
+          ) : <span />}
 
-        <div className="absolute bottom-2 right-2 flex items-center gap-2">
-          {post.commentCount > 0 && (
-            <div className="bg-secondary-border/70 px-2 py-1 rounded-full text-xs flex items-center gap-1">
-              <ChatsIcon size={16} className="text-yellow-500" weight="bold" />
-              <span>{post.commentCount}</span>
-            </div>
-          )}
+          <div className="flex min-w-0 flex-wrap-reverse justify-end gap-1 sm:gap-1.5">
+            {post.commentCount > 0 && (
+              <div className={`${PILL} bg-secondary-border/70`}>
+                <ChatsIcon className={`${ICON} text-yellow-500`} weight="bold" />
+                <span>{post.commentCount}</span>
+              </div>
+            )}
 
-          {post.score > 0 && (
-            <div className="bg-secondary-border/70 px-2 py-1 rounded-full text-xs flex items-center gap-1">
-              <ThumbsUpIcon size={16} className="text-green-500" weight={post.viewer?.vote == 1 ? 'fill' : 'bold'} />
-              <span>{post.score}</span>
-            </div>
-          )}
+            {post.score > 0 && (
+              <div className={`${PILL} bg-secondary-border/70`}>
+                <ThumbsUpIcon className={`${ICON} text-green-500`} weight={post.viewer?.vote == 1 ? 'fill' : 'bold'} />
+                <span>{post.score}</span>
+              </div>
+            )}
 
-          {post.favoriteCount > 0 && (
-            <div className="bg-secondary-border/70 px-2 py-1 rounded-full text-xs flex items-center gap-1">
-              <HeartIcon size={16} className="text-red-500" weight={post.viewer?.favorited ? 'fill' : 'bold'} />
-              <span>{post.favoriteCount}</span>
-            </div>
-          )}
+            {post.favoriteCount > 0 && (
+              <div className={`${PILL} bg-secondary-border/70`}>
+                <HeartIcon className={`${ICON} text-red-500`} weight={post.viewer?.favorited ? 'fill' : 'bold'} />
+                <span>{post.favoriteCount}</span>
+              </div>
+            )}
 
-          {post.boostCount > 0 && (
-            <div className="bg-secondary-border/70 px-2 py-1 rounded-full text-xs flex items-center gap-1">
-              <SparkleIcon size={16} className="text-cyan-500" weight="bold" />
-              <span>{post.boostCount}</span>
-            </div>
-          )}
+            {post.boostCount > 0 && (
+              <div className={`${PILL} bg-secondary-border/70`}>
+                <SparkleIcon className={`${ICON} text-cyan-500`} weight="bold" />
+                <span>{post.boostCount}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </Link>
