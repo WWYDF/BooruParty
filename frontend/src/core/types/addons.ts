@@ -10,7 +10,7 @@ export type AddonsState = {
 
 // POST /api/posts/:id/autotag
 export type AutoTagMatch = {
-  tag: { id: number, name: string, categoryId: number, postCount: number },
+  tag: { id: number, name: string, display: string | null, categoryId: number, postCount: number },
   score: number,       // 0..1
   matchedName: string, // the name or alias that was predicted
 };

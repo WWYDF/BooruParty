@@ -108,7 +108,7 @@ const createPost: FastifyPluginAsync = async (fastify) => {
             tagCount: tagIds.length,
             tags: { create: tagIds.map((tagId) => ({ tagId })) },
           },
-          include: { tags: { select: { tag: { select: { id: true, name: true, categoryId: true } } } } },
+          include: { tags: { select: { tag: { select: { id: true, name: true, display: true, categoryId: true } } } } },
           omit: { fileSize: true, previewSize: true }, // JSON can't serialize BigInt
         });
 

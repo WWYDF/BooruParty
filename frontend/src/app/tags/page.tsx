@@ -20,6 +20,7 @@ type Sort = "popular" | "name" | "newest" | "oldest";
 type TagRow = {
   id: number;
   name: string;
+  display: string | null;
   categoryId: number;
   postCount: number;
   category: CategoryInfo;

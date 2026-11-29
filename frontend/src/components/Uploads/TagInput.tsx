@@ -5,12 +5,8 @@ import { PlusIcon, XIcon } from '@phosphor-icons/react';
 import { API } from '@/core/api';
 import { formatCounts } from '@/core/formats';
 import { TagChip } from '../../core/types/uploads';
-import { TagResult } from '@/core/types/tags';
+import { RelatedTag, TagResult } from '@/core/types/tags';
 
-
-
-// GET /api/tags/:name -> allImplications item
-type ImpliedTag = { id: number; name: string; categoryId: number };
 
 type Props = {
   value: TagChip[];
@@ -100,7 +96,7 @@ export default function TagInput({
     try {
       const res = await API(`/api/tags/${encodeURIComponent(tag.name)}`);
       if (res.ok) {
-        const data: { allImplications: ImpliedTag[] } = await res.json();
+        const data: { allImplications: RelatedTag[] } = await res.json();
         implied = data.allImplications.map((i) => ({ name: i.name, color: colorFor?.(i.categoryId) }));
       }
     } catch {

@@ -29,6 +29,7 @@ export const userDetailedSelect = {
 export const tagSummarySelect = {
   id: true,
   name: true,
+  display: true,
   categoryId: true,
   postCount: true,
 } satisfies Prisma.TagSelect;

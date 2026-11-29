@@ -1,12 +1,13 @@
 export type TagFlag = 'REACTION';
 
 // Implications / suggestions only carry the category id; colors come from /api/tag-categories
-export type RelatedTag = { id: number; name: string; categoryId: number };
+export type RelatedTag = { id: number; name: string; display: string | null; categoryId: number };
 
 // GET /api/tags/:name item
 export type TagDetail = {
   id: number;
   name: string;
+  display: string | null;         // pretty name for the UI (caps/spaces allowed); fall back to name when null
   description: string | null;
   categoryId: number;
   category: { id: number; name: string; color: string; index: number; isDefault: boolean };
@@ -25,6 +26,7 @@ export type TagDetail = {
 export type TagSummary = {
   id: number;
   name: string;
+  display: string | null;
   categoryId: number;
   postCount: number;
   poolCount: number;
@@ -37,6 +39,7 @@ export type CategoryInfo = { id: number; name: string; color: string; index: num
 export type ColoredTag = {
   id: number;
   name: string;
+  display: string | null;
   categoryId: number;
   postCount: number;
   category: { name: string; color: string };
@@ -56,6 +59,7 @@ export type CategoryFlag = 'CREATOR' | 'SUBJECT';
 export type TagResult = {
   id: number;
   name: string;
+  display: string | null;
   postCount: number;
   category: { color: string };
   names?: { name: string }[]; // only the names that matched the search

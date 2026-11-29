@@ -170,7 +170,7 @@ export function ClientPoolGrid() {
             >
               <PoolCard
                 name={pool.name}
-                artist={pool.artist?.name}
+                artist={pool.artist?.display ?? pool.artist?.name}
                 coverUrl={pool.cover?.thumbnails.med}
                 safety={pool.safety}
                 linkTo={`/pools/${pool.id}`}

@@ -52,6 +52,7 @@ export type PostDetail = {
   tags: {
     id: number,
     name: string,
+    display: string | null,
     categoryId: number,
     postCount: number,
   }[],

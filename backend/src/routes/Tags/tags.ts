@@ -11,8 +11,8 @@ const logger = appLogger('Tags');
 // Loose limits here, normalizeTagName() enforces real values
 const tagNameInputSchema = { type: 'string', minLength: 1, maxLength: 128 } as const;
 const tagDescriptionSchema = { type: 'string', maxLength: 4096 } as const;
-
-const relatedTagSelect = { id: true, name: true, categoryId: true } as const;
+const relatedTagSelect = { id: true, name: true, display: true, categoryId: true } as const;
+const tagDisplaySchema = { type: 'string', maxLength: 128 } as const;
 
 const tagDetailInclude = {
   category: true,
@@ -182,6 +182,7 @@ const tags: FastifyPluginAsync = async (fastify) => {
           name: tagNameInputSchema,
           categoryId: { type: 'integer', minimum: 1 },
           description: tagDescriptionSchema,
+          display: tagDisplaySchema,
         },
       },
     },
@@ -190,6 +191,7 @@ const tags: FastifyPluginAsync = async (fastify) => {
       name: string,
       categoryId?: number,
       description?: string,
+      display?: string,
     };
 
     const normalized = normalizeTagName(body.name);
@@ -214,6 +216,7 @@ const tags: FastifyPluginAsync = async (fastify) => {
           categoryId,
           description: body.description?.trim() || null,
           names: { create: { name } }, // the primary name's TagName row, written in the same statement
+          display: body.display?.trim() || null,
         },
         include: { category: true, names: { select: { name: true } } },
       });
@@ -272,6 +275,7 @@ const tags: FastifyPluginAsync = async (fastify) => {
           implications: { type: 'array', maxItems: 50, items: tagNameInputSchema },
           suggestions: { type: 'array', maxItems: 50, items: tagNameInputSchema },
           flags: { type: 'array', uniqueItems: true, items: { type: 'string', enum: Object.values(TagFlag) } },
+          display: { type: ['string', 'null'], maxLength: 128 },
         },
       },
     },
@@ -285,6 +289,7 @@ const tags: FastifyPluginAsync = async (fastify) => {
       implications?: string[],
       suggestions?: string[],
       flags?: TagFlag[],
+      display?: string | null,
     };
 
     const current = normalizeTagName(input);
@@ -352,6 +357,7 @@ const tags: FastifyPluginAsync = async (fastify) => {
         if (newName !== undefined) data.name = newName;
         if (body.categoryId !== undefined) data.categoryId = body.categoryId;
         if (body.description !== undefined) data.description = body.description?.trim() || null;
+        if (body.display !== undefined) data.display = body.display?.trim() || null;
         if (body.flags !== undefined) data.flags = body.flags; // full replacement, like aliases
         if (Object.keys(data).length) await tx.tag.update({ where: { id: tag.id }, data });
         const canCreate = rolePermissionCheck(req.user.roleId, 'tags.create');

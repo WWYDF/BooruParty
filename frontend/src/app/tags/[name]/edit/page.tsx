@@ -25,6 +25,7 @@ const FLAG_OPTIONS: { value: TagFlag; label: string; description: string; icon: 
 ];
 
 const MAX_DESCRIPTION = 4096;
+const MAX_DISPLAY = 128;
 
 // Close enough to the server's normalizeTagName for the form; the server has the final say
 const normalize = (input: string) =>
@@ -82,6 +83,7 @@ export default function TagEditPage() {
   const [primary, setPrimary] = useState("");
   const [aliases, setAliases] = useState<string[]>([]);
   const [categoryId, setCategoryId] = useState<number>(0);
+  const [display, setDisplay] = useState("");
   const [description, setDescription] = useState("");
   const [flags, setFlags] = useState<TagFlag[]>([]);
   const [implications, setImplications] = useState<TagChip[]>([]);
@@ -96,6 +98,7 @@ export default function TagEditPage() {
     setPrimary(tag.name);
     setAliases(tag.aliases);
     setCategoryId(tag.categoryId);
+    setDisplay(tag.display ?? "");
     setDescription(tag.description ?? "");
     setFlags(tag.flags);
     setImplications(tag.implications.map((t) => ({ name: t.name, color: colorOf(t.categoryId) })));
@@ -125,6 +128,7 @@ export default function TagEditPage() {
   if (newName !== tag.name) body.name = newName;
   if (!sameSet(aliases, tag.aliases)) body.aliases = aliases.filter((a) => a !== newName);
   if (categoryId !== tag.categoryId) body.categoryId = categoryId;
+  if (display.trim() !== (tag.display ?? "")) body.display = display.trim() || null;
   if (description.trim() !== (tag.description ?? "")) body.description = description.trim() || null;
   if (!sameSet(flags, tag.flags)) body.flags = flags;
   const impNames = implications.map((t) => t.name);
@@ -190,10 +194,25 @@ export default function TagEditPage() {
         </div>
       </div>
 
-      <div>
-        <label className={labelClass}>Aliases</label>
-        <NameListInput value={aliases} onChange={setAliases} placeholder="" />
-        <p className="mt-1 text-xs text-zinc-500">Searching or tagging with an alias uses this tag instead. Enter, space or comma adds one.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className={labelClass}>Aliases</label>
+          <NameListInput value={aliases} onChange={setAliases} placeholder="" />
+          <p className="mt-1 text-xs text-zinc-500">Searching or tagging with an alias uses this tag instead. Enter, space or comma adds one.</p>
+        </div>
+
+        <div>
+          <label className={labelClass}>Display Name</label>
+          <input
+            type="text"
+            value={display}
+            onChange={(e) => setDisplay(e.target.value)}
+            maxLength={MAX_DISPLAY}
+            placeholder={tag.name.replace(/_/g, " ")}
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-zinc-500">How the tag is shown in some places. Capitals and spaces are kept. Leave empty to use the base name.</p>
+        </div>
       </div>
 
       {/* Relations */}

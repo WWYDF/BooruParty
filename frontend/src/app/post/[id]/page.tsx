@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import PostView from "@/components/Posts/Individual/PostView";
-import { formatStorageFromBytes } from "@/core/formats";
 import { PostDetail } from "@/core/types/posts";
 import { API_Endpoint } from "@/core/api";
 
@@ -32,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const artistCategory = categories?.find((c) => /^artists?$/i.test(c.name));
   const artist = artistCategory && post.tags.find((t) => t.categoryId === artistCategory.id);
-  const by = artist ? ` by ${artist.name}` : '';
+  const by = artist ? ` by ${artist?.display ?? artist?.name}` : '';
 
   return {
     title: `Post #${post.id}${by}`,

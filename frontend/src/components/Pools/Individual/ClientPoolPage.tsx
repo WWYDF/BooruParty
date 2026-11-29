@@ -245,7 +245,7 @@ export default function ClientPoolPage({ poolId }: { poolId: number }) {
                             className="hover:underline"
                             style={{ color: colors.get(a.categoryId) }}
                           >
-                            {a.name}
+                            {a.display ?? a.name}
                           </Link>
                         </span>
                       ))}

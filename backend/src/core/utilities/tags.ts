@@ -91,7 +91,7 @@ export async function resolveTagNames(inputs: string[], db: Db = prisma): Promis
 
 // Everything the given tags imply, following chains (pikachu -> pokemon -> nintendo).
 // The input tags themselves are excluded from the result.
-export type ImpliedTag = ResolvedTag & { categoryId: number };
+export type ImpliedTag = ResolvedTag & { display: string | null, categoryId: number };
 
 export async function getImpliedTags(tagIds: number[], db: Db = prisma): Promise<ImpliedTag[]> {
   if (tagIds.length === 0) return [];
@@ -108,7 +108,7 @@ export async function getImpliedTags(tagIds: number[], db: Db = prisma): Promise
       FROM "TagImplication" ti
       JOIN implied i ON ti."tagId" = i.id
     )
-    SELECT t.id, t.name, t."categoryId"
+    SELECT t.id, t.name, t.display, t."categoryId"
     FROM implied
     JOIN "Tag" t ON t.id = implied.id
     WHERE NOT (t.id = ANY(${tagIds}::int[]))

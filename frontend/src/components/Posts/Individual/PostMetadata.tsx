@@ -390,7 +390,7 @@ export default function PostMetadata({
                       </Link>
                       <p className="mt-0.5 truncate text-xs text-zinc-400">
                         {pool.postCount} {pool.postCount === 1 ? "post" : "posts"}
-                        {pool.artist && <> · by {pool.artist.name}</>}
+                        {pool.artist && <> · by {pool.artist.display ?? pool.artist.name}</>}
                       </p>
                       <Link href={`/post/${post.id}?pool=${pool.id}`} className="mt-0.5 block text-xs text-accent hover:underline">
                         Step through pool

@@ -324,6 +324,7 @@ model Tag {
   id                      Int                       @id @default(autoincrement())
   name                    String                    @unique @db.Citext
   names                   TagName[]
+  display                 String?
   description             String?
   categoryId              Int
   category                TagCategory               @relation(fields: [categoryId], references: [id]) // category deletion handles tag migration
