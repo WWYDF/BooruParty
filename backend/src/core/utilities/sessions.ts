@@ -21,6 +21,8 @@ export async function createSession(req: FastifyRequest, reply: FastifyReply, us
   const access = await reply.jwtSign(user);
   reply.setCookie('bpJWT', access, { httpOnly: true, sameSite: 'lax', secure: !devMode, path: '/', maxAge: 15*60 });
   reply.setCookie('bpRFT', token, { httpOnly: true, sameSite: 'lax', secure: !devMode, path: '/api/auth', maxAge: 30*24*60*60 });
+  await prisma.user.update({ where: { id: user.sub }, data: { lastLogin: new Date() } });
+
 }
 
 export function clearSessionCookies(reply: FastifyReply) {
