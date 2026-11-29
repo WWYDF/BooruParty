@@ -28,6 +28,7 @@ model ServerSettings {
 
   guestAccess             Boolean                   @default(false)
   guestSafety             Safety[]                  @default([SAFE])
+  bypassForEmbeds         Boolean                   @default(false)
 
   maxFavoriteTags         Int                       @default(25)
   maxBlacklistTags        Int                       @default(100)

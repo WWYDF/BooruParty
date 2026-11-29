@@ -4,6 +4,7 @@ import { prisma } from "../plugins/prisma"
 import { rolePermissionCheck } from "./permissionCache";
 import { getServerSettings } from "./settingsCache";
 import { HttpError } from "./errors";
+import crypto from "crypto";
 
 
 // Everything a public route needs to know about who's asking
@@ -91,4 +92,34 @@ export function assertPostVisible<T extends VisibilityFields>(viewer: Viewer, po
   if (!post || isHiddenFrom(viewer, post)) {
     throw new HttpError(404, { error: 'Not found', hint: 'No post with that id' });
   }
+}
+
+// True when a request carries the shared internal private token
+function checkInternalToken(req: FastifyRequest): boolean {
+  const expected = process.env.INTERNAL_API_TOKEN;
+  const provided = req.headers['x-internal-token'];
+  if (!expected || typeof provided !== 'string') return false;
+
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Viewer for link embeds (Discord, Twitter, etc.)
+// If bypassForEmbeds is on and a valid token is provided, embed bots can view basic data without auth, even if guest access is disabled
+// Max Safety is still determined by "guestSafety", even if guestViewing is disabled
+export async function getEmbedViewer(req: FastifyRequest): Promise<Viewer> {
+  const settings = getServerSettings();
+  if (settings?.bypassForEmbeds && checkInternalToken(req)) {
+    return {
+      userId: null,
+      roleId: null,
+      canView: true,
+      safety: settings.guestSafety ?? [Safety.SAFE],
+      safetyIsCap: true,
+      canSeePrivate: false,
+      blacklist: [],
+    }
+  }
+  return getBrowsingViewer(req);
 }

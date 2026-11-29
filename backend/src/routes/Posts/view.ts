@@ -1,13 +1,13 @@
 import { getPoolSummaries } from "@/components/pools/summary";
 import { getViewerStates } from "@/components/posts/interactions";
 import { buildPostQuery, cursorCondition, encodeCursor, listedConditions, reverseOrder } from "@/components/posts/postQuery";
-import { postDetailSelect } from "@/core/objects/selects/posts";
+import { postDetailSelect, postVisibilitySelect } from "@/core/objects/selects/posts";
 import { poolSummarySelect, postSummarySelect } from "@/core/objects/selects/summaries";
 import { prisma } from "@/core/plugins/prisma";
-import { formatPostDetail, formatPostSummary } from "@/core/utilities/reformatters";
+import { formatPostDetail, formatPostSummary, thumbnailUrls } from "@/core/utilities/reformatters";
 import { parseSearch } from "@/core/utilities/search";
 import { getServerSettings } from "@/core/utilities/settingsCache";
-import { assertPostVisible, getBrowsingViewer, getViewer, isHiddenFrom } from "@/core/utilities/viewer";
+import { assertPostVisible, getBrowsingViewer, getEmbedViewer, getViewer, isHiddenFrom } from "@/core/utilities/viewer";
 import { FastifyPluginAsync } from "fastify";
 
 
@@ -230,6 +230,50 @@ const viewPosts: FastifyPluginAsync = async (fastify) => {
 
     // Next = up the feed (newer in default order), Previous = down it
     return reply.status(200).send({ nextPostId: up?.id ?? null, previousPostId: down?.id ?? null });
+  });
+
+  // Minimal post data for link embeds (Discord). The frontend calls this with the internal token.
+  fastify.get('/:id/embed', {
+    onRequest: [fastify.identify],
+    schema: {
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: { id: { type: 'integer', minimum: 1 } },
+      },
+    },
+  }, async (req, reply) => {
+    const { id } = req.params as { id: number };
+    const viewer = await getEmbedViewer(req);
+
+    const post = await prisma.post.findUnique({
+      where: { id },
+      select: {
+        ...postVisibilitySelect,
+        id: true,
+        type: true,
+        notes: true,
+        fileKey: true,
+        thumbKey: true,
+        aspectRatio: true,
+        tags: {
+          where: { tag: { category: { flags: { has: 'CREATOR' } } } },
+          select: { tag: { select: { name: true, display: true } } },
+          orderBy: { tag: { name: 'asc' } },
+        }
+      }
+    });
+    assertPostVisible(viewer, post);
+
+    return reply.status(200).send({
+      id: post.id,
+      type: post.type,
+      safety: post.safety,
+      notes: post.notes,
+      aspectRatio: post.aspectRatio,
+      thumbnails: thumbnailUrls(post),
+      artists: post.tags.map((t) => t.tag.display ?? t.tag.name),
+    });
   });
 }
 

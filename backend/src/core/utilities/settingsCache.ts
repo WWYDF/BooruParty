@@ -10,6 +10,7 @@ const logger = appLogger('Settings');
 const settingsSelect = {
   guestAccess: true,
   guestSafety: true,
+  bypassForEmbeds: true,
   featuredPostId: true,
   convertShortVids: true,
   boostCooldown: true,

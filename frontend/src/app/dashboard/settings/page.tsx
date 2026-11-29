@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { EyeIcon, FileVideoIcon, FloppyDiskIcon, ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from "@phosphor-icons/react";
+import { EyeIcon, FileVideoIcon, FloppyDiskIcon, LinkIcon, ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from "@phosphor-icons/react";
 import Button from "@/components/UI/Button";
 import { FullCheckbox, FullCheckboxGroup } from "@/components/UI/FullCheckbox";
 import { useToast } from "@/components/UI/Toast";
@@ -12,6 +12,7 @@ import { Safety } from "@/core/types/posts";
 type Settings = {
   guestAccess: boolean,
   guestSafety: Safety[],
+  bypassForEmbeds: boolean,
   featuredPostId: number | null,
   convertShortVids: boolean,
   boostCooldown: number,
@@ -76,6 +77,7 @@ export default function AdminSettingsPage() {
   const [saved, setSaved] = useState<Settings | null>(null); // what the server has
   const [guestAccess, setGuestAccess] = useState(false);
   const [guestSafety, setGuestSafety] = useState<Safety[]>([]);
+  const [bypassForEmbeds, setBypassForEmbeds] = useState(false);
   const [convertShortVids, setConvertShortVids] = useState(false);
   const [boostCooldown, setBoostCooldown] = useState("");
   const [maxFavoriteTags, setMaxFavoriteTags] = useState("");
@@ -87,6 +89,7 @@ export default function AdminSettingsPage() {
     setSaved(s);
     setGuestAccess(s.guestAccess);
     setGuestSafety(s.guestSafety);
+    setBypassForEmbeds(s.bypassForEmbeds);
     setConvertShortVids(s.convertShortVids);
     setBoostCooldown(String(s.boostCooldown));
     setMaxFavoriteTags(String(s.maxFavoriteTags));
@@ -105,10 +108,12 @@ export default function AdminSettingsPage() {
   const favoritesNum = Number(maxFavoriteTags);
   const blacklistNum = Number(maxBlacklistTags);
   const boostCldwn = Number(boostCooldown);
+  const safetyInUse = guestAccess || bypassForEmbeds; // guestSafety applies to guests and to embeds
 
   const dirty =
     guestAccess !== saved.guestAccess ||
     !sameSet(guestSafety, saved.guestSafety) ||
+    bypassForEmbeds !== saved.bypassForEmbeds ||
     convertShortVids !== saved.convertShortVids ||
     boostCldwn !== saved.boostCooldown ||
     favoritesNum !== saved.maxFavoriteTags ||
@@ -124,7 +129,7 @@ export default function AdminSettingsPage() {
 
   const handleSave = async () => {
     if (guestSafety.length === 0) {
-      toast("Pick at least one safety level (turn off guest access to hide everything).", "error");
+      toast("Pick at least one safety level (turn off guest browsing and link embeds to hide everything).", "error");
       return;
     }
     const limitError =
@@ -136,6 +141,7 @@ export default function AdminSettingsPage() {
     const body: Partial<Settings> = {};
     if (guestAccess !== saved.guestAccess) body.guestAccess = guestAccess;
     if (!sameSet(guestSafety, saved.guestSafety)) body.guestSafety = guestSafety;
+    if (bypassForEmbeds !== saved.bypassForEmbeds) body.bypassForEmbeds = bypassForEmbeds;
     if (convertShortVids !== saved.convertShortVids) body.convertShortVids = convertShortVids;
     if (boostCldwn !== saved.boostCooldown) body.boostCooldown = boostCldwn;
     if (favoritesNum !== saved.maxFavoriteTags) body.maxFavoriteTags = favoritesNum;
@@ -175,9 +181,20 @@ export default function AdminSettingsPage() {
             disabled={saving}
           />
 
-          <div className={guestAccess ? "" : "pointer-events-none opacity-50"}>
-            <p className="mb-2 text-xs text-subtle">Safety levels guests may see (a hard limit their searches can&apos;t go past):</p>
-            <FullCheckboxGroup options={SAFETY_OPTIONS} value={guestSafety} onChange={setGuestSafety} disabled={saving || !guestAccess} />
+          <FullCheckbox
+            checked={bypassForEmbeds}
+            onChange={setBypassForEmbeds}
+            label="Always allow link embeds"
+            description={guestAccess
+              ? "Not needed while guests can browse: embeds already work."
+              : "Discord, Twitter, etc. can preview posts even when guests can't browse. The preview's thumbnail and title are visible to anyone with the link."}
+            icon={<LinkIcon size={18} />}
+            disabled={saving || guestAccess}
+          />
+
+          <div className={safetyInUse ? "" : "pointer-events-none opacity-50"}>
+            <p className="mb-2 text-xs text-subtle">Safety levels guests and embeds may see (a hard limit their searches can&apos;t go past):</p>
+            <FullCheckboxGroup options={SAFETY_OPTIONS} value={guestSafety} onChange={setGuestSafety} disabled={saving || !safetyInUse} />
           </div>
         </div>
       </Card>

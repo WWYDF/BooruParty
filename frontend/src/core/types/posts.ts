@@ -32,6 +32,17 @@ export type Posts = {
   }
 }
 
+// GET /api/posts/:id/embed: just enough for OG tags (link previews on Discord etc.)
+export type PostEmbed = {
+  id: number,
+  type: FileType,
+  safety: Safety,
+  notes: string | null,
+  aspectRatio: number,
+  thumbnails: { small: string, med: string, large: string },
+  artists: string[], // CREATOR-category tags, display name when set
+}
+
 // Matches formatPostDetail from API
 export type PostDetail = {
   id: number,

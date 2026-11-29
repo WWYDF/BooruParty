@@ -27,6 +27,7 @@ const settings: FastifyPluginAsync = async (fastify) => {
             uniqueItems: true,
             items: { type: 'string', enum: Object.values(Safety) },
           },
+          bypassForEmbeds: { type: 'boolean' },
           convertShortVids: { type: 'boolean' },
           boostCooldown: { type: 'integer', minimum: 1, maximum: MAX_INT },
           maxFavoriteTags: { type: 'integer', minimum: 0, maximum: 100 },
@@ -38,6 +39,7 @@ const settings: FastifyPluginAsync = async (fastify) => {
     const body = req.body as {
       guestAccess?: boolean,
       guestSafety?: Safety[],
+      bypassForEmbeds?: boolean,
       convertShortVids?: boolean,
       boostCooldown?: number,
       maxFavoriteTags?: number,

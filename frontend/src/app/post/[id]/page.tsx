@@ -1,12 +1,18 @@
 import { Metadata } from "next";
 import PostView from "@/components/Posts/Individual/PostView";
-import { PostDetail } from "@/core/types/posts";
+import { PostEmbed } from "@/core/types/posts";
 import { API_Endpoint } from "@/core/api";
 
-// No cookies on purpose: this is what a guest (or Discord's embed bot) is allowed to see
-async function fetchPublic<T>(path: string, revalidate: number): Promise<T | null> {
+// Server-side only so the token never reaches the browser
+// The backend uses it to let embeds through when bypassForEmbeds is enabled, even with guest access disabled
+async function fetchEmbed(id: string): Promise<PostEmbed | null> {
+  const token = process.env.INTERNAL_API_TOKEN;
   try {
-    const res = await fetch(`${API_Endpoint}${path}`, { next: { revalidate } });
+    const res = await fetch(`${API_Endpoint}/api/posts/${encodeURIComponent(id)}/embed`, {
+      method: 'GET',
+      headers: token ? { "x-internal-token": token } : undefined,
+      next: { revalidate: 60 },
+    });
     return res.ok ? await res.json() : null;
   } catch {
     return null;
@@ -15,12 +21,9 @@ async function fetchPublic<T>(path: string, revalidate: number): Promise<T | nul
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const [post, categories] = await Promise.all([
-    fetchPublic<PostDetail>(`/api/posts/${id}`, 60),
-    fetchPublic<{ id: number; name: string }[]>(`/api/tag-categories`, 3600),
-  ]);
+  const post = await fetchEmbed(id);
 
-  // Missing, hidden by guestSafety, or guest access is off: all look the same to a guest
+  // Missing, hidden, or not allowed (guests off and no bypass): all look the same to a guest
   if (!post) {
     return {
       title: `Post #${id}`,
@@ -29,9 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     };
   }
 
-  const artistCategory = categories?.find((c) => /^artists?$/i.test(c.name));
-  const artist = artistCategory && post.tags.find((t) => t.categoryId === artistCategory.id);
-  const by = artist ? ` by ${artist?.display ?? artist?.name}` : '';
+  const by = post.artists.length ? ` by ${post.artists.slice(0, 3).join(", ")}` : '';
 
   return {
     title: `Post #${post.id}${by}`,

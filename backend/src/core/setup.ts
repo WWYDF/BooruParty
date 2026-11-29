@@ -5,6 +5,9 @@ import { prisma } from '../core/plugins/prisma'
 import { PermissionName, PERMISSIONS } from './objects/permissions';
 import { appLogger } from './plugins/logger';
 import { CURRENT_VERSION } from './version';
+import crypto from 'crypto';
+import path from 'path';
+import fs from 'fs';
 
 const logger = appLogger('Setup');
 
@@ -47,6 +50,8 @@ async function runFirstTimeSetup() {
     create: { name: 'Generic', color: '#3c9aff', index: 0, isDefault: true }
   });
 
+  // Create Internal Secret Token and share with frontend
+  await ensureInternalToken();
 
   // Finally, log setup in Settings for future checks
   await prisma.serverSettings.upsert({
@@ -248,4 +253,27 @@ async function getTargetAdminUser(): Promise<string> {
     },
   });
   return email;
+}
+
+async function ensureInternalToken() {
+  if (process.env.INTERNAL_API_TOKEN) {
+    logger.warn(`[-] INTERNAL_API_TOKEN is already set! Please make sure it exists on frontend .env as well!`);
+    return;
+  }
+
+  const token = crypto.randomBytes(32).toString('hex');
+
+  const backendEnv = path.resolve(process.cwd(), '.env');
+  fs.appendFileSync(backendEnv, `\nINTERNAL_API_TOKEN="${token}"\n`);
+  process.env.INTERNAL_API_TOKEN = token; // set in place for this run
+  
+  try {
+    const frontendEnv = path.resolve(process.cwd(), '../frontend','.env');
+    fs.appendFileSync(frontendEnv, `INTERNAL_API_TOKEN="${token}"\n`);
+
+    logger.info(`[+] Generated internal shared secret and placed in both Enviornment Files.`);
+    return;
+  } catch (e) {
+    logger.error("[!] Failed to place INTERNAL_API_TOKEN in frontend's env file! Please copy from .env and place in your frontend's .env!");
+  }
 }
