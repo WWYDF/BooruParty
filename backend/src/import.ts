@@ -694,10 +694,6 @@ type OldPost = {
   previewPath: string | null,
   aspectRatio: number,
   safety: 'SAFE' | 'SKETCHY' | 'UNSAFE',
-  // tags
-  // pools
-  // relatedTo
-  // relatedFrom
   sources: string[],
   notes: string | null,
   previewScale: number | null,
@@ -940,6 +936,7 @@ async function tagHandler(oldDb: SQL, prisma: PrismaClient) {
     newFormat.push({
       id: tag.id,
       name: result.name,
+      display: result.name.split('_').filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
       description: tag.description,
       categoryId: tag.categoryId,
       createdAt: tag.createdAt,

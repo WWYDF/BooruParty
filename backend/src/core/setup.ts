@@ -155,6 +155,9 @@ async function runPostImportSetup() {
   // First, sync permissions
   await syncPermissions();
 
+  // Then create internal token
+  await ensureInternalToken();
+
   // Next, make sure there is a default role setup
   const roles = await prisma.role.findMany({ orderBy: { index: 'asc' } });
 
@@ -269,7 +272,7 @@ async function ensureInternalToken() {
   
   try {
     const frontendEnv = path.resolve(process.cwd(), '../frontend','.env');
-    fs.appendFileSync(frontendEnv, `INTERNAL_API_TOKEN="${token}"\n`);
+    fs.appendFileSync(frontendEnv, `\nINTERNAL_API_TOKEN="${token}"\n`);
 
     logger.info(`[+] Generated internal shared secret and placed in both Enviornment Files.`);
     return;
