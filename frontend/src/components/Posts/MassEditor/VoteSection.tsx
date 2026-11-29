@@ -31,7 +31,7 @@ export default function VoteSection({ postIds, sharedVote, onApplied }: Props) {
   };
 
   return (
-    <Section title="Vote" instant>
+    <Section title="Voting">
       <div className="flex flex-wrap gap-2">
         {/* Filled in when every selected post already has that vote */}
         <Button
@@ -40,8 +40,9 @@ export default function VoteSection({ postIds, sharedVote, onApplied }: Props) {
           loading={busy === 1}
           disabled={busy !== null}
           onClick={() => vote(1, 'Liked')}
+          aria-label="Like all"
         >
-          Like all
+          All
         </Button>
         <Button
           variant={sharedVote === -1 ? 'danger' : 'secondary'}
@@ -49,11 +50,12 @@ export default function VoteSection({ postIds, sharedVote, onApplied }: Props) {
           loading={busy === -1}
           disabled={busy !== null}
           onClick={() => vote(-1, 'Disliked')}
+          aria-label="Dislike all"
         >
-          Dislike all
+          All
         </Button>
-        <Button icon={<XIcon size={16} />} loading={busy === 0} disabled={busy !== null} onClick={() => vote(0, 'Cleared your vote on')}>
-          Clear votes
+        <Button icon={<XIcon size={16} />} loading={busy === 0} disabled={busy !== null} onClick={() => vote(0, 'Cleared your vote on')} aria-label="Clear votes">
+          Clear
         </Button>
       </div>
     </Section>

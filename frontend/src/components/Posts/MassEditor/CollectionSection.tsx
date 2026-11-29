@@ -48,7 +48,7 @@ export default function CollectionSection({ postIds }: { postIds: number[] }) {
   const shown = collections?.filter((c) => c.name.toLowerCase().includes(needle)) ?? null;
 
   return (
-    <Section title="Collections" hint="Add or remove every selected post. Ones already in (or not in) a collection are skipped." instant grow>
+    <Section title="Collections" hint="Add or remove every selected post. Ones already in (or not in) a collection are skipped." grow>
       <PickList
         items={shown}
         query={query}

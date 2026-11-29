@@ -10,7 +10,7 @@ type Props = {
   onClose: () => void;
 };
 
-// The Apply form on top (natural height), then the instant sections taking the rest
+// The Apply form on top, then the instant sections (Pools, then Delete last). All natural height: the modal body scrolls.
 export default function EditorsTab({ postIds, hasPerm, onApplied, onClose }: Props) {
   const canEdit = hasPerm('posts.edit.own') || hasPerm('posts.edit.others');
   const canDelete = hasPerm('posts.delete.own') || hasPerm('posts.delete.others');
@@ -23,8 +23,8 @@ export default function EditorsTab({ postIds, hasPerm, onApplied, onClose }: Pro
       )}
 
       {(canPools || canDelete) && (
-        <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row">
-          {canPools && <PoolSection postIds={postIds} />}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          {canPools && <PoolSection postIds={postIds} className="min-w-0 lg:flex-1" />}
           {canDelete && (
             <DeleteSection
               postIds={postIds}

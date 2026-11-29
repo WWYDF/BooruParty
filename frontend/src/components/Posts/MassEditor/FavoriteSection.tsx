@@ -32,7 +32,7 @@ export default function FavoriteSection({ postIds, allFavorited, autoLike, onApp
   };
 
   return (
-    <Section title="Favorite" hint="New favorites also like the post, same as favoriting one at a time." instant>
+    <Section title="Favorites" hint="New favorites also like the post.">
       <div className="flex flex-wrap gap-2">
         <Button
           icon={<HeartIcon size={16} weight={allFavorited ? 'fill' : 'regular'} />}
@@ -40,11 +40,12 @@ export default function FavoriteSection({ postIds, allFavorited, autoLike, onApp
           loading={busy === true}
           disabled={busy !== null}
           onClick={() => favorite(true)}
+          aria-label="Favorite all"
         >
-          Favorite all
+          All
         </Button>
-        <Button icon={<HeartBreakIcon size={16} />} loading={busy === false} disabled={busy !== null} onClick={() => favorite(false)}>
-          Unfavorite all
+        <Button icon={<HeartBreakIcon size={16} />} loading={busy === false} disabled={busy !== null} onClick={() => favorite(false)} aria-label="Unfavorite all">
+          Clear
         </Button>
       </div>
     </Section>

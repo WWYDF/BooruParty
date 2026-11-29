@@ -14,8 +14,8 @@ export default function SafetyPicker({ value, onChange }: Props) {
   return (
     <Section title="Safety">
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" onClick={() => onChange(null)} className={`${button} ${value === null ? 'bg-zinc-200 text-black' : idle}`}>
-          Leave unchanged
+        <button type="button" onClick={() => onChange(null)} className={`${button} ${value === null ? 'bg-zinc-400 text-black' : idle}`}>
+          (Unchanged)
         </button>
         {SAFETY_LEVELS.map((level) => (
           <button

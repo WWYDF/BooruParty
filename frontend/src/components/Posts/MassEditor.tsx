@@ -41,8 +41,9 @@ export default function MassEditor({ open, onClose, postIds, viewers, onApplied 
       open={open}
       onClose={onClose}
       title={`Edit ${plural(postIds.length)}`}
-      // Most of the screen in both directions. The body is a flex column so the lists can stretch into the spare height
-      className="sm:max-w-2xl! md:max-w-4xl! lg:max-w-272! max-h-[90vh]! md:h-[84vh]"
+      // Most of the screen in both directions. The body is a flex column so the lists can stretch into the spare height.
+      // dvh, not vh: on phones vh ignores the browser toolbars, so 90vh is taller than the visible area and clips both ends
+      className="sm:max-w-2xl! md:max-w-4xl! lg:max-w-272! max-h-[90dvh]! md:h-[84dvh]"
       bodyClassName="flex flex-col"
     >
       {tabs.length === 0 ? (

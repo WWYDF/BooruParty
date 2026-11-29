@@ -8,7 +8,7 @@ import Section from './Section';
 import PickList from './PickList';
 import { plural } from './shared';
 
-const POOL_RESULTS = 50; // pools listed per search
+const POOL_RESULTS = 10; // pools listed per search: short enough to sit at natural height, search to find others
 
 export default function PoolSection({ postIds, className = '' }: { postIds: number[]; className?: string }) {
   const toast = useToast();
@@ -62,7 +62,6 @@ export default function PoolSection({ postIds, className = '' }: { postIds: numb
       title="Pools"
       hint="Added posts go to the end of the pool, in feed order. Posts not in a pool are skipped when removing."
       instant
-      grow
       className={className}
     >
       <PickList
@@ -76,6 +75,9 @@ export default function PoolSection({ postIds, className = '' }: { postIds: numb
         onAdd={add}
         onRemove={remove}
       />
+      {pools?.length === POOL_RESULTS && (
+        <p className="text-xs text-subtle">Showing the first {POOL_RESULTS}. Search to find others.</p>
+      )}
     </Section>
   );
 }

@@ -38,7 +38,7 @@ export default function MassSelectionBar({
             className="bg-green-700 cursor-pointer px-4 py-2 rounded disabled:cursor-not-allowed disabled:opacity-50 hover:bg-green-600 transition focus:outline-none"
             onClick={onEdit}
           >
-            Edit Selected ({selectedCount})
+            Edit {selectedCount} Posts
           </button>
         </>
       )}
