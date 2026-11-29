@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { EyeIcon, FileVideoIcon, FloppyDiskIcon, LinkIcon, ShieldCheckIcon, ShieldIcon, ShieldWarningIcon } from "@phosphor-icons/react";
 import Button from "@/components/UI/Button";
-import { FullCheckbox, FullCheckboxGroup } from "@/components/UI/FullCheckbox";
+import { FullCheckbox, FullCheckboxGroup, FullCheckboxVariant } from "@/components/UI/FullCheckbox";
 import { useToast } from "@/components/UI/Toast";
 import { API, errorText } from "@/core/api";
 import { Safety } from "@/core/types/posts";
@@ -26,10 +26,10 @@ const TAG_LIMITS = {
   maxBlacklistTags: { min: 0, max: 1000 },
 } as const;
 
-const SAFETY_OPTIONS: { value: Safety; label: string; description: string; icon: React.ReactNode }[] = [
-  { value: "SAFE", label: "Safe", description: "Fine for anyone.", icon: <ShieldCheckIcon size={18} /> },
-  { value: "QUESTIONABLE", label: "Questionable", description: "Suggestive, but not explicit.", icon: <ShieldIcon size={18} /> },
-  { value: "EXPLICIT", label: "Explicit", description: "Adult content.", icon: <ShieldWarningIcon size={18} /> },
+const SAFETY_OPTIONS: { value: Safety; label: string; description: string; icon: React.ReactNode; variant: FullCheckboxVariant }[] = [
+  { value: "SAFE", label: "Safe", description: "Fine for anyone.", icon: <ShieldCheckIcon size={18} />, variant: "green" },
+  { value: "QUESTIONABLE", label: "Questionable", description: "Suggestive, but not explicit.", icon: <ShieldIcon size={18} />, variant: "orange" },
+  { value: "EXPLICIT", label: "Explicit", description: "Adult content.", icon: <ShieldWarningIcon size={18} />, variant: "red" },
 ];
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -190,6 +190,7 @@ export default function AdminSettingsPage() {
               : "Discord, Twitter, etc. can preview posts even when guests can't browse. The preview's thumbnail and title are visible to anyone with the link."}
             icon={<LinkIcon size={18} />}
             disabled={saving || guestAccess}
+            variant="purple"
           />
 
           <div className={safetyInUse ? "" : "pointer-events-none opacity-50"}>
