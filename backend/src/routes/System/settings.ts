@@ -3,6 +3,7 @@ import { Safety } from "../../../prisma/client";
 import { prisma } from "@/core/plugins/prisma";
 import { requirePermission } from "@/core/utilities/permissionCache";
 import { getServerSettings, loadServerSettings } from "@/core/utilities/settingsCache";
+import { MAX_INT } from "@/core/objects/limits";
 
 const settings: FastifyPluginAsync = async (fastify) => {
 
@@ -27,6 +28,7 @@ const settings: FastifyPluginAsync = async (fastify) => {
             items: { type: 'string', enum: Object.values(Safety) },
           },
           convertShortVids: { type: 'boolean' },
+          boostCooldown: { type: 'integer', minimum: 1, maximum: MAX_INT },
           maxFavoriteTags: { type: 'integer', minimum: 0, maximum: 100 },
           maxBlacklistTags: { type: 'integer', minimum: 0, maximum: 1000 },
         },
@@ -37,6 +39,7 @@ const settings: FastifyPluginAsync = async (fastify) => {
       guestAccess?: boolean,
       guestSafety?: Safety[],
       convertShortVids?: boolean,
+      boostCooldown?: number,
       maxFavoriteTags?: number,
       maxBlacklistTags?: number,
     };

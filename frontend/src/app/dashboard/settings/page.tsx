@@ -14,6 +14,7 @@ type Settings = {
   guestSafety: Safety[],
   featuredPostId: number | null,
   convertShortVids: boolean,
+  boostCooldown: number,
   maxFavoriteTags: number,
   maxBlacklistTags: number,
 };
@@ -76,6 +77,7 @@ export default function AdminSettingsPage() {
   const [guestAccess, setGuestAccess] = useState(false);
   const [guestSafety, setGuestSafety] = useState<Safety[]>([]);
   const [convertShortVids, setConvertShortVids] = useState(false);
+  const [boostCooldown, setBoostCooldown] = useState("");
   const [maxFavoriteTags, setMaxFavoriteTags] = useState("");
   const [maxBlacklistTags, setMaxBlacklistTags] = useState("");
   const [saving, setSaving] = useState(false);
@@ -86,6 +88,7 @@ export default function AdminSettingsPage() {
     setGuestAccess(s.guestAccess);
     setGuestSafety(s.guestSafety);
     setConvertShortVids(s.convertShortVids);
+    setBoostCooldown(String(s.boostCooldown));
     setMaxFavoriteTags(String(s.maxFavoriteTags));
     setMaxBlacklistTags(String(s.maxBlacklistTags));
   };
@@ -101,11 +104,13 @@ export default function AdminSettingsPage() {
 
   const favoritesNum = Number(maxFavoriteTags);
   const blacklistNum = Number(maxBlacklistTags);
+  const boostCldwn = Number(boostCooldown);
 
   const dirty =
     guestAccess !== saved.guestAccess ||
     !sameSet(guestSafety, saved.guestSafety) ||
     convertShortVids !== saved.convertShortVids ||
+    boostCldwn !== saved.boostCooldown ||
     favoritesNum !== saved.maxFavoriteTags ||
     blacklistNum !== saved.maxBlacklistTags;
 
@@ -132,6 +137,7 @@ export default function AdminSettingsPage() {
     if (guestAccess !== saved.guestAccess) body.guestAccess = guestAccess;
     if (!sameSet(guestSafety, saved.guestSafety)) body.guestSafety = guestSafety;
     if (convertShortVids !== saved.convertShortVids) body.convertShortVids = convertShortVids;
+    if (boostCldwn !== saved.boostCooldown) body.boostCooldown = boostCldwn;
     if (favoritesNum !== saved.maxFavoriteTags) body.maxFavoriteTags = favoritesNum;
     if (blacklistNum !== saved.maxBlacklistTags) body.maxBlacklistTags = blacklistNum;
 
@@ -189,17 +195,24 @@ export default function AdminSettingsPage() {
         </div>
       </Card>
 
-      <Card title="Tags" description="Per-user list sizes. Lowering a limit never deletes anything; people over it just can't save until they're under it.">
+      <Card title="Limits" description="Lowering a limit never deletes anything; people over it just can't perform actions until they're below it.">
         <div className="space-y-4">
           <NumberField
-            label="Favorite tags per user"
+            label="Boost Cooldown (seconds)"
+            hint="How long must a user wait before they can boost again?"
+            value={boostCooldown}
+            onChange={setBoostCooldown}
+            disabled={saving}
+          />
+          <NumberField
+            label="Favorite Tags (per user)"
             hint="Shown on their profile. 0 turns favorites off (max 100)."
             value={maxFavoriteTags}
             onChange={setMaxFavoriteTags}
             disabled={saving}
           />
           <NumberField
-            label="Blacklisted tags per user"
+            label="Blacklisted Tags (per user)"
             hint="Hidden from every list they see. 0 turns the blacklist off (max 1000)."
             value={maxBlacklistTags}
             onChange={setMaxBlacklistTags}
