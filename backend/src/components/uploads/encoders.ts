@@ -27,7 +27,7 @@ const ENCODERS: EncoderConfig[] = [
   { name: 'libx265',    codec: 'h265', container: 'mp4',  args: ['-preset', 'medium', '-crf', '26', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p'] },
 
   // VP9: plays on any browser from last 10 years, good compression (Recommended)
-  { name: 'vp9_qsv',    codec: 'vp9',  container: 'webm', args: ['-preset', 'medium', '-global_quality', '32', '-pix_fmt', 'nv12'] },
+  { name: 'vp9_qsv',    codec: 'vp9',  container: 'webm', args: ['-preset', 'medium', '-q:v', '32', '-pix_fmt', 'nv12'] },
   { name: 'libvpx-vp9', codec: 'vp9',  container: 'webm', args: ['-crf', '32', '-b:v', '0', '-deadline', 'realtime', '-cpu-used', '5', '-row-mt', '1', '-pix_fmt', 'yuv420p'] },
 
   // AV1: smallest files, modern browsers only
