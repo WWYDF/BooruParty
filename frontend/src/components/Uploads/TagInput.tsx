@@ -53,7 +53,7 @@ export default function TagInput({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({ search: term, match: 'prefix', sort: 'popular', limit: '8' });
+        const params = new URLSearchParams({ search: term, match: 'contains', sort: 'popular', limit: '8' });
         const res = await API(`/api/tags?${params}`, { signal: controller.signal });
         if (!res.ok) return;
         const data: { tags: TagResult[] } = await res.json();

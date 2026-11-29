@@ -108,7 +108,7 @@ export function useSearchBarLogic({ input, setInput, onSubmit }: UseSearchBarLog
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const params = new URLSearchParams({ search: body, match: "prefix", sort: "popular", limit: "10" });
+        const params = new URLSearchParams({ search: body, match: "contains", sort: "popular", limit: "10" });
         const res = await API(`/api/tags?${params}`, { signal: controller.signal });
         if (!res.ok) return;
         const data: { tags: TagResult[] } = await res.json();
