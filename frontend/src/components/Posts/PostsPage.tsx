@@ -228,11 +228,11 @@ export default function ClientPostsPage() {
     });
   };
 
-  // The mass editor gets the selection in feed order (pools append posts in the order sent),
-  // not in the order they were clicked
-  const selectedSet = new Set(selectedPostIds);
-  const selectedPosts = posts.filter((p) => selectedSet.has(p.id));
-  const selectedInFeedOrder = selectedPosts.map((p) => p.id);
+  // The mass editor gets the selection in the order it was made (click order; shift-click ranges
+  // run from the anchor to the clicked post), since pools append posts in the order sent
+  const postsById = new Map(posts.map((p) => [p.id, p]));
+  const selectedPosts = selectedPostIds.map((id) => postsById.get(id)).filter(Boolean);
+  const selectedInOrder = selectedPosts.map((p) => p.id);
   const selectedViewers: (PostViewerState | null)[] = selectedPosts.map((p) => p.viewer ?? null);
 
   // Bulk vote/favorite: update the cards in place (score and favoriteCount too) instead of refetching.
@@ -334,7 +334,7 @@ export default function ClientPostsPage() {
       <MassEditor
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        postIds={selectedInFeedOrder}
+        postIds={selectedInOrder}
         viewers={selectedViewers}
         onApplied={handleMassEdit}
       />

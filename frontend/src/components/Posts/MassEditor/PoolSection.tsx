@@ -34,7 +34,7 @@ export default function PoolSection({ postIds, className = '' }: { postIds: numb
     return () => { clearTimeout(timer); controller.abort(); };
   }, [query, reload]);
 
-  // Appends in the order postIds are given (the feed's order)
+  // Appends in the order postIds are given (the order the posts were selected)
   const add = async (pool: PoolSummary) => {
     setBusy({ id: pool.id, action: 'add' });
     const data = await send<{ added: number[] }>(`/api/pools/${pool.id}/posts`, 'POST', { postIds });
@@ -60,7 +60,7 @@ export default function PoolSection({ postIds, className = '' }: { postIds: numb
   return (
     <Section
       title="Pools"
-      hint="Added posts go to the end of the pool, in feed order. Posts not in a pool are skipped when removing."
+      hint="Added posts go to the end of the pool, in the order you selected them. Posts not in a pool are skipped when removing."
       instant
       className={className}
     >
